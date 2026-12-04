@@ -2,11 +2,12 @@ import * as THREE from 'three';
 
 const deg = THREE.MathUtils.degToRad;
 
-// criar luzes do JSON (US5)
+// criar luzes (US5)
 export function buildLights(defs, scene) {
   const result = [];
   for (const def of defs) {
     let light;
+
     // tipo de luz
     switch (def.type) {
       case 'ambient':
@@ -33,7 +34,7 @@ export function buildLights(defs, scene) {
         continue;
     }
 
-    // posição e estado inicial
+    // posição e estado
     light.name = def.name;
     if (def.position) light.position.set(...def.position);
     light.visible = def.on ?? true;

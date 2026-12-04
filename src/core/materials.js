@@ -1,22 +1,22 @@
 import * as THREE from 'three';
 
-// tipos de mapas suportados
+// tipos de mapas
 const MAP_SLOTS = ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
 const SRGB_SLOTS = new Set(['map', 'emissiveMap']);
 
-// materiais a partir do JSON (US4)
+// materiais do JSON (US4)
 export class MaterialLibrary {
   constructor(definitions, renderer, baseUrl = './') {
     this.defs = definitions;
     this.baseUrl = baseUrl;
     this.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    this.images = new Map(); 
-    this.textures = new Map(); 
+    this.images = new Map();
+    this.textures = new Map();
     this.materials = new Map();
     this.missing = [];
   }
 
-  // carregar todas as texturas
+  // carregar texturas
   async preload() {
     const urls = new Set();
     for (const def of Object.values(this.defs)) {
@@ -44,7 +44,7 @@ export class MaterialLibrary {
     if (!base) return null;
     const key = `${url}|${slot}|${repeat.join(',')}|${rotation}`;
     if (!this.textures.has(key)) {
-      const t = base.clone(); 
+      const t = base.clone();
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeat[0], repeat[1]);
       t.rotation = rotation;
@@ -56,7 +56,7 @@ export class MaterialLibrary {
     return this.textures.get(key);
   }
 
-  // criar material pelo nome
+  // criar material
   get(name) {
     if (this.materials.has(name)) return this.materials.get(name);
     const def = this.defs[name];
@@ -80,7 +80,7 @@ export class MaterialLibrary {
       flatShading: def.flatShading ?? false,
     });
 
-    // aplicar mapas ao material
+    // aplicar mapas
     for (const slot of MAP_SLOTS) {
       const url = def.maps?.[slot];
       if (url) mat[slot] = this.texture(url, slot, def.repeat, def.textureRotation ?? 0);

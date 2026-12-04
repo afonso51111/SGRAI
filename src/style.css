@@ -40,3 +40,181 @@ canvas {
   line-height: 1.5;
   pointer-events: none;
 }
+
+#status {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #eee;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ---------- painel da encomenda especial (US9, US10) ---------- */
+#orderPanel {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 10px 14px 12px;
+  border-radius: 10px;
+  background: rgba(20, 20, 24, 0.82);
+  color: #eee;
+  font-size: 13px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+#orderPanel .op-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+
+#orderPanel .op-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+#orderPanel button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+/* não selecionado = cinzento, selecionado = azul */
+#orderPanel .op-ing,
+#orderPanel .op-size {
+  background: #5a5d63;
+  color: #e8e8e8;
+}
+
+#orderPanel .op-ing.selected,
+#orderPanel .op-size.selected {
+  background: #1e7be0;
+  color: #fff;
+  box-shadow: 0 0 0 2px #7fbaff inset;
+}
+
+#orderPanel .op-size {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+#orderPanel .op-special {
+  width: 100%;
+  padding: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  background: #c0392b;
+  color: #fff;
+}
+
+#orderPanel .op-special:hover {
+  transform: translateY(-1px);
+}
+
+/* o botão "acende" enquanto a encomenda especial está a ser feita */
+#orderPanel .op-special.active {
+  background: #ffb300;
+  color: #3a2500;
+  animation: glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 6px 1px #ffcc33; }
+  to { box-shadow: 0 0 22px 6px #ffcc33; }
+}
+
+#orderPanel.busy .op-ing,
+#orderPanel.busy .op-size {
+  cursor: default;
+  opacity: 0.85;
+}
+
+#orderPanel .op-hint {
+  min-height: 1em;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #ffb4a8;
+}
+
+/* ---------- quadro do picking (US11) ---------- */
+#pizzaTooltip {
+  display: none;
+  position: fixed;
+  z-index: 5;
+  min-width: 160px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #222;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+#pizzaTooltip .tt-type {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+#pizzaTooltip .tt-type.special {
+  color: #c98a00;
+}
+
+#pizzaTooltip ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* ---------- aviso de pizza pronta (US12) ---------- */
+#notification {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px 14px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #222;
+  font-size: 17px;
+  line-height: 1.4;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 6;
+}
+
+#notification.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#notification img {
+  width: 110px;
+  height: 110px;
+}
+
+#notification.special {
+  border: 3px solid #ffb300;
+}
+
+#notification .special {
+  color: #c98a00;
+  font-weight: 700;
+}

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-
 // ajudantes de geometria
 function box(w, h, d, mat) {
   return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -24,8 +23,7 @@ function named(obj, name) {
   return obj;
 }
 
-
-// números aleatórios repetíveis
+// aleatório repetível
 function rng(seed = 1) {
   let a = seed >>> 0;
   return () => {
@@ -37,7 +35,6 @@ function rng(seed = 1) {
   };
 }
 
-
 // muitas peças iguais
 function instanced(geo, mat, matrices) {
   const im = new THREE.InstancedMesh(geo, mat, matrices.length);
@@ -46,10 +43,10 @@ function instanced(geo, mat, matrices) {
   return im;
 }
 
-
+// espalhar peças
 function scatter(count, R, rnd, y, [sx, sy, sz], phase = 0, tiltX = 0) {
   const o = new THREE.Object3D();
-  o.rotation.order = 'YXZ'; // primeiro deita (tiltX), depois roda sobre o eixo vertical
+  o.rotation.order = 'YXZ';
   const out = [];
   for (let k = 0; k < count; k++) {
     const r = R * Math.sqrt((k + 0.5) / count);
@@ -64,7 +61,6 @@ function scatter(count, R, rnd, y, [sx, sy, sz], phase = 0, tiltX = 0) {
   return out;
 }
 
-
 // botões dos equipamentos
 function knobs(g, count, width, y, z, mat) {
   for (let i = 0; i < count; i++) {
@@ -75,12 +71,11 @@ function knobs(g, count, width, y, z, mat) {
   }
 }
 
-// corpo base de equipamento
+// corpo de equipamento
 function applianceBody(g, w, h, d, m) {
   g.add(at(box(w - 0.04, 0.1, d - 0.08, m('kick', 'darkSteel')), 0, 0.05, -0.02));
   g.add(at(box(w, h - 0.1, d, m('body', 'stainless')), 0, 0.1 + (h - 0.1) / 2, 0));
 }
-
 
 // bancada com portas
 export function counter(p, m) {
@@ -90,7 +85,7 @@ export function counter(p, m) {
     height = 0.9,
     topThickness = 0.05,
     doors = Math.max(1, Math.round(width / 0.6)),
-    niche = null, 
+    niche = null,
   } = p;
   const g = new THREE.Group();
   const bodyH = height - topThickness - 0.1;
@@ -111,7 +106,7 @@ export function counter(p, m) {
   const handleMat = m('handle', 'darkSteel');
   for (let i = 0; i < doors; i++) {
     const x = -width / 2 + doorW * (i + 0.5);
-    if (niche && x + doorW / 2 > nL && x - doorW / 2 < nR) continue; // não há portas à frente do nicho
+    if (niche && x + doorW / 2 > nL && x - doorW / 2 < nR) continue;
     g.add(at(box(doorW - 0.02, bodyH - 0.04, 0.015, m('door', 'stainless')), x, 0.1 + bodyH / 2, depth / 2 - 0.03));
     const h = cyl(0.008, 0.008, Math.min(0.3, doorW * 0.5), handleMat, 8);
     h.rotation.z = Math.PI / 2;
@@ -135,26 +130,25 @@ export function table(p, m) {
   return g;
 }
 
-
-// plataforma de receção (US3)
+// plataforma de receção
 export function receivingPlatform(p, m) {
   const { width = 0.6, depth = 0.6, height = 0.06, rim = 0.03 } = p;
   const g = new THREE.Group();
   g.add(at(box(width, height, depth, m('body', 'stainless')), 0, height / 2, 0));
   const rimMat = m('rim', 'darkSteel');
-  // rebordo em 3 lados (o lado do tapete fica aberto para a massa passar)
+
   g.add(at(box(width, rim, 0.02, rimMat), 0, height + rim / 2, -depth / 2 + 0.01));
   g.add(at(box(width, rim, 0.02, rimMat), 0, height + rim / 2, depth / 2 - 0.01));
   g.add(at(box(0.02, rim, depth, rimMat), -width / 2 + 0.01, height + rim / 2, 0));
   return g;
 }
 
-// dispensador de massas (US3)
+// dispensador de massas
 export function dispenser(p, m) {
   const {
     tubeRadius = 0.24,
     tubeHeight = 0.8,
-    clearance = 0.45, 
+    clearance = 0.45,
     postOffset = 0.7,
     crustCount = 10,
     crustRadius = 0.2,
@@ -178,15 +172,16 @@ export function dispenser(p, m) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     tube.add(at(cyl(0.01, 0.01, tubeHeight, body, 8), Math.cos(a) * tubeRadius, clearance + tubeHeight / 2, Math.sin(a) * tubeRadius));
   }
-  // funil de carga no topo
+
   tube.add(at(cyl(tubeRadius * 1.35, tubeRadius, 0.15, body, 32, true), 0, topY + 0.075, 0));
   g.add(tube);
 
+  // pilha de massas
   const crusts = named(new THREE.Group(), 'crustStack');
   const crustMat = m('crust', 'dough');
   const rnd = rng(11);
   for (let i = 0; i < crustCount; i++) {
-    // cada massa é ligeiramente diferente: tom, raio, rotação e posição (partilham as texturas)
+
     const mat = crustMat.clone();
     mat.color.offsetHSL((rnd() - 0.5) * 0.02, (rnd() - 0.5) * 0.08, (rnd() - 0.5) * 0.06);
     const r = crustRadius * (0.97 + rnd() * 0.05);
@@ -197,6 +192,7 @@ export function dispenser(p, m) {
   g.add(crusts);
 
   for (const side of [-1, 1]) {
+    // comporta do dispensador
     const pivot = named(new THREE.Group(), side < 0 ? 'hatchLeft' : 'hatchRight');
     pivot.position.set(side * tubeRadius, clearance + 0.02, 0);
     const plate = box(tubeRadius, 0.015, tubeRadius * 2, frame);
@@ -207,7 +203,7 @@ export function dispenser(p, m) {
   return g;
 }
 
-// tapete rolante (US3)
+// tapete rolante
 export function conveyor(p, m) {
   const { length = 5, width = 0.5, height = 0.18, rollerRadius = 0.07 } = p;
   const g = new THREE.Group();
@@ -215,7 +211,7 @@ export function conveyor(p, m) {
   const dark = m('motor', 'darkSteel');
 
   for (const s of [-1, 1]) g.add(at(box(length, height * 0.75, 0.03, frame), 0, height * 0.55, s * (width / 2 + 0.03)));
-  // pés
+
   for (const x of [-length / 2 + 0.15, 0, length / 2 - 0.15]) {
     for (const s of [-1, 1]) g.add(at(box(0.05, height * 0.2, 0.05, frame), x, height * 0.1, s * (width / 2 + 0.03)));
   }
@@ -224,20 +220,20 @@ export function conveyor(p, m) {
     r.rotation.x = Math.PI / 2;
     g.add(at(r, s * (length / 2 - rollerRadius), height - rollerRadius, 0));
   });
-  // tapete (superfície de cima e retorno por baixo); o offset da textura anima no sprint 3
+
   g.add(named(at(box(length - 0.02, 0.012, width, m('belt', 'belt')), 0, height, 0), 'belt'));
   g.add(at(box(length - 0.2, 0.012, width, m('belt', 'belt')), 0, height - 2 * rollerRadius + 0.01, 0));
-  // motor
+
   g.add(at(box(0.2, 0.14, 0.18, dark), -length / 2 + 0.25, 0.07, -(width / 2 + 0.16)));
   return g;
 }
 
-// braço robótico (US3)
+// braço robótico
 export function roboticArm(p, m) {
   const {
     upperLength = 0.45,
     foreLength = 0.4,
-    shoulderAngle = 30, 
+    shoulderAngle = 30,
     elbowAngle = 80,
   } = p;
   const deg = THREE.MathUtils.degToRad;
@@ -247,6 +243,7 @@ export function roboticArm(p, m) {
 
   g.add(at(cyl(0.13, 0.15, 0.08, m('base', 'darkSteel'), 32), 0, 0.04, 0));
 
+  // articulações do braço
   const turret = named(new THREE.Group(), 'turret');
   turret.position.y = 0.08;
   turret.add(at(cyl(0.09, 0.1, 0.12, armMat, 24), 0, 0.06, 0));
@@ -283,15 +280,15 @@ export function roboticArm(p, m) {
   return g;
 }
 
-// forno a lenha (US3)
+// forno a lenha
 export function woodOven(p, m) {
   const {
     radius = 0.7,
     baseWidth = 1.6,
     baseDepth = 1.5,
     baseHeight = 0.12,
-    serviceMouth = true, 
-    serviceDoorAngle = 0, 
+    serviceMouth = true,
+    serviceDoorAngle = 0,
   } = p;
   const g = new THREE.Group();
   const brick = m('base', 'ovenBrick');
@@ -307,6 +304,7 @@ export function woodOven(p, m) {
   d.scale.y = domeH;
   g.add(at(d, 0, baseHeight, 0));
 
+  // entrada em arco
   const buildMouth = (name, angle) => {
     const pivot = new THREE.Group();
     pivot.rotation.y = angle;
@@ -330,6 +328,7 @@ export function woodOven(p, m) {
 
   buildMouth('mouth', 0);
 
+  // abertura de serviço
   if (serviceMouth) {
     const service = buildMouth('serviceMouth', Math.PI / 2);
 
@@ -348,7 +347,6 @@ export function woodOven(p, m) {
     g.add(at(ledge, front + 0.18 + 0.15, baseHeight + 0.02 - 0.025, 0));
   }
 
-  
   g.add(at(cyl(0.08, 0.1, 0.6, m('chimney', 'darkSteel'), 20), 0, baseHeight + radius * domeH + 0.15, radius * 0.45));
   return g;
 }
@@ -364,7 +362,7 @@ export function ingredientBin(p, m) {
   g.add(at(box(width, height, t, steel), 0, height / 2, -depth / 2 + t / 2));
   g.add(at(box(t, height, depth, steel), width / 2 - t / 2, height / 2, 0));
   g.add(at(box(t, height, depth, steel), -width / 2 + t / 2, height / 2, 0));
-  // monte (meia esfera achatada) a sair do recipiente
+
   const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), m('food', 'ingredientTomato'));
   mound.scale.set(width / 2 - 0.02, height * 0.85, depth / 2 - 0.02);
   g.add(at(mound, 0, t, 0));
@@ -376,36 +374,43 @@ export function pizza(p, m) {
   const { radius = 0.2, layers = [], seed = 1 } = p;
   const rnd = rng(seed);
   const g = new THREE.Group();
-  const T = 0.02; 
+  const T = 0.02;
   const crustMat = m('crust', 'dough');
   g.add(at(cyl(radius, radius, T, crustMat, 40), 0, T / 2, 0));
   const rim = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.008, 0.012, 8, 48), crustMat);
   rim.rotation.x = Math.PI / 2;
   g.add(at(rim, 0, T, 0));
 
+  // camada por ingrediente
+  const layer = (name) => {
+    const lg = named(new THREE.Group(), 'layer_' + name);
+    g.add(lg);
+    return lg;
+  };
   let y = T;
-  const R = radius - 0.06; 
+  const R = radius - 0.06;
   if (layers.includes('sauce')) {
-    g.add(at(cyl(radius - 0.025, radius - 0.025, 0.004, m('sauce', 'pizzaSauce'), 40), 0, y + 0.002, 0));
+    layer('sauce').add(at(cyl(radius - 0.025, radius - 0.025, 0.004, m('sauce', 'pizzaSauce'), 40), 0, y + 0.002, 0));
     y += 0.004;
   }
   if (layers.includes('cheese')) {
     const cheese = m('cheese', 'pizzaCheese');
-    g.add(at(cyl(radius - 0.04, radius - 0.04, 0.005, cheese, 40), 0, y + 0.0025, 0));
+    const lg = layer('cheese');
+    lg.add(at(cyl(radius - 0.04, radius - 0.04, 0.005, cheese, 40), 0, y + 0.0025, 0));
     y += 0.005;
-    g.add(instanced(new THREE.SphereGeometry(1, 12, 8), cheese, scatter(10, R, rnd, y, [0.05, 0.006, 0.05], 0.2)));
+    lg.add(instanced(new THREE.SphereGeometry(1, 12, 8), cheese, scatter(10, R, rnd, y, [0.05, 0.006, 0.05], 0.2)));
   }
   if (layers.includes('ham')) {
-    g.add(instanced(new THREE.CylinderGeometry(1, 1, 1, 16), m('ham', 'toppingHam'), scatter(7, R, rnd, y + 0.003, [0.034, 0.004, 0.034], 0.3)));
+    layer('ham').add(instanced(new THREE.CylinderGeometry(1, 1, 1, 16), m('ham', 'toppingHam'), scatter(7, R, rnd, y + 0.003, [0.034, 0.004, 0.034], 0.3)));
   }
   if (layers.includes('mushroom')) {
-    g.add(instanced(new THREE.SphereGeometry(1, 12, 8), m('mushroom', 'toppingMushroom'), scatter(7, R, rnd, y + 0.006, [0.022, 0.012, 0.022], 1.1)));
+    layer('mushroom').add(instanced(new THREE.SphereGeometry(1, 12, 8), m('mushroom', 'toppingMushroom'), scatter(7, R, rnd, y + 0.006, [0.022, 0.012, 0.022], 1.1)));
   }
   if (layers.includes('olive')) {
-    g.add(instanced(new THREE.TorusGeometry(0.013, 0.006, 8, 14), m('olive', 'toppingOlive'), scatter(9, R, rnd, y + 0.007, [1, 1, 1], 2.0, Math.PI / 2)));
+    layer('olive').add(instanced(new THREE.TorusGeometry(0.013, 0.006, 8, 14), m('olive', 'toppingOlive'), scatter(9, R, rnd, y + 0.007, [1, 1, 1], 2.0, Math.PI / 2)));
   }
   if (layers.includes('basil')) {
-    g.add(instanced(new THREE.SphereGeometry(1, 12, 8), m('basil', 'toppingBasil'), scatter(5, R - 0.02, rnd, y + 0.012, [0.032, 0.004, 0.02], 0.7)));
+    layer('basil').add(instanced(new THREE.SphereGeometry(1, 12, 8), m('basil', 'toppingBasil'), scatter(5, R - 0.02, rnd, y + 0.012, [0.032, 0.004, 0.02], 0.7)));
   }
   return g;
 }
@@ -416,7 +421,7 @@ export function logPile(p, m) {
   const rnd = rng(seed);
   const g = new THREE.Group();
   const geo = new THREE.CylinderGeometry(1, 1, 1, 14);
-  geo.rotateX(Math.PI / 2); 
+  geo.rotateX(Math.PI / 2);
   const o = new THREE.Object3D();
   const d = logRadius * 2.05;
   const matrices = [];
@@ -447,7 +452,6 @@ export function ledStrip(p, m) {
   return g;
 }
 
-
 // fritadeira
 export function deepFryer(p, m) {
   const { width = 0.8, depth = 0.8, height = 0.9 } = p;
@@ -458,7 +462,7 @@ export function deepFryer(p, m) {
   const wellW = width / 2 - 0.08;
   for (const s of [-1, 1]) {
     g.add(at(box(wellW, 0.01, depth * 0.6, oil), s * (width / 4), height + 0.001, 0.02));
-    // cesto + pega
+
     g.add(at(box(wellW * 0.85, 0.12, depth * 0.45, basketMat), s * (width / 4), height + 0.03, 0.04));
     const handle = cyl(0.012, 0.012, 0.28, m('handle', 'darkSteel'), 8);
     handle.rotation.x = Math.PI / 2 - 0.5;
@@ -516,7 +520,7 @@ export function exhaustHood(p, m) {
   for (let i = 0; i < n; i++) {
     g.add(at(box(width / n - 0.04, 0.01, depth - 0.1, filters), -width / 2 + (width / n) * (i + 0.5), 0.005, 0));
   }
-  // conduta até ao teto
+
   g.add(at(box(width * topScale * 0.6, ductHeight, depth * topScale * 0.6, body), 0, 0.12 + height + ductHeight / 2, 0));
   return g;
 }
@@ -571,7 +575,7 @@ export function wallShelf(p, m) {
 export function pendantLamp(p, m) {
   const { cord = 0.6, shadeRadius = 0.22 } = p;
   const g = new THREE.Group();
-  // origem no teto; o candeeiro desce
+
   g.add(at(cyl(0.006, 0.006, cord, m('cord', 'darkSteel'), 6), 0, -cord / 2, 0));
   g.add(at(cyl(0.03, shadeRadius, 0.22, m('shade', 'lampShade'), 32, true), 0, -cord - 0.11, 0));
   g.add(at(sphere(0.05, m('bulb', 'bulb')), 0, -cord - 0.17, 0));
@@ -583,7 +587,7 @@ export function cookingTool(p, m) {
   const g = new THREE.Group();
   switch (p.kind) {
     case 'peel': {
-      // pá de pizza
+
       const blade = cyl(0.18, 0.18, 0.012, m('blade', 'wood'), 32);
       blade.scale.z = 1.2;
       g.add(at(blade, 0, 0.006, 0));

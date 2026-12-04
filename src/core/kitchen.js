@@ -17,7 +17,7 @@ function buildRoom(k, mats) {
   floor.name = 'floor';
   room.add(floor);
 
-  // teto (opcional)
+  // teto
   if (k.ceilingMaterial) {
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), mats.get(k.ceilingMaterial));
     ceiling.rotation.x = Math.PI / 2;
@@ -45,7 +45,7 @@ function buildRoom(k, mats) {
   return room;
 }
 
-// posição, rotação e escala
+// posição, rotação, escala
 function applyTransform(obj, def) {
   if (def.position) obj.position.set(...def.position);
   if (def.rotation) obj.rotation.set(deg(def.rotation[0]), deg(def.rotation[1]), deg(def.rotation[2]));
@@ -55,7 +55,7 @@ function applyTransform(obj, def) {
   }
 }
 
-// ligar sombras nos objetos
+// ligar sombras
 function setShadows(obj, def) {
   const cast = def.castShadow ?? true;
   const receive = def.receiveShadow ?? true;
@@ -67,8 +67,7 @@ function setShadows(obj, def) {
   });
 }
 
-
-// montar a cozinha do JSON
+// montar cozinha do JSON
 export async function buildKitchen(layout, mats, baseUrl = './') {
   const kitchen = new THREE.Group();
   kitchen.name = 'kitchen';
@@ -78,9 +77,10 @@ export async function buildKitchen(layout, mats, baseUrl = './') {
   const gltfCache = new Map();
   const byId = {};
 
-  // percorrer objetos do JSON
+  // percorrer objetos
   for (const def of layout.objects) {
     let obj;
+
     // modelo importado (.glb)
     if (def.type === 'model') {
       const model = layout.models?.[def.model];
@@ -92,7 +92,7 @@ export async function buildKitchen(layout, mats, baseUrl = './') {
         if (!gltfCache.has(model.url)) gltfCache.set(model.url, gltfLoader.loadAsync(baseUrl + model.url));
         obj = (await gltfCache.get(model.url)).scene.clone(true);
         if (model.scale) obj.scale.setScalar(model.scale);
-        const wrapper = new THREE.Group(); 
+        const wrapper = new THREE.Group();
         wrapper.add(obj);
         obj = wrapper;
       } catch (e) {
@@ -100,7 +100,8 @@ export async function buildKitchen(layout, mats, baseUrl = './') {
         continue;
       }
     } else {
-      // modelo procedural (builders.js)
+
+      // modelo procedural
       const build = BUILDERS[def.type];
       if (!build) {
         console.warn(`[cozinha] tipo de objeto desconhecido: ${def.type}`);
